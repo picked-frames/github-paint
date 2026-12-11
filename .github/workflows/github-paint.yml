@@ -7,11 +7,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
     - uses: picked-frames/github-paint@09aa9947cc6d6dbb05d762d27acbc9727668ad82
       with:
-        text: 'Picked Frames'
+        text: 'P.F.'
         token: ${{ secrets.GH_PAINT_PAT }}
         repo: 'github-paint-canvas'
         git_email: 'bryce@pickedframes.ca'
