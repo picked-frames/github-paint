@@ -1,5 +1,5 @@
 DUMMY_COMMIT_MESSAGE = (
-    "created by github-paint 🎨 https://github.com/tbrockman/github-paint"
+    "created by github-paint 🎨 https://github.com/bryce-mcmath/github-paint"
 )
 JOB_AD = "📬 bryce@pickedframes.ca 🏠 https://pickedframes.ca 💼 https://linkedin.com/in/bryce-mcmath"
 DATETIME_FORMAT_DAY = "%Y-%m-%d"
