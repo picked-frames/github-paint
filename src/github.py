@@ -2,7 +2,6 @@ import datetime
 import json
 import math
 import os
-import shutil
 import subprocess
 import tempfile
 
@@ -95,17 +94,19 @@ def generate_fast_import_stream(
 class GitHub:
     def __init__(self, token: str):
         os.environ["GH_TOKEN"] = token
-        subprocess.run(
-            [
-                "git",
-                "config",
-                "--global",
-                "--add",
-                "safe.directory",
-                "/github/workspace",
-            ],
-            check=True,
-        )
+        # only touch global git config inside a GitHub Actions container
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            subprocess.run(
+                [
+                    "git",
+                    "config",
+                    "--global",
+                    "--add",
+                    "safe.directory",
+                    "/github/workspace",
+                ],
+                check=True,
+            )
 
     def get_user_contributions(
         self, user: str, start: datetime.datetime, end: datetime.datetime
@@ -229,6 +230,34 @@ class GitHub:
 
         return deltas
 
+    def delete_dummy_repo(self, repo: str):
+        """
+        Delete `repo` only if it exists and its latest commit was made by github-paint.
+        Refuses (raises) for any other existing repo, so a typo can't delete real work.
+        """
+        view = subprocess.run(
+            ["gh", "repo", "view", repo, "--json", "nameWithOwner", "--jq", ".nameWithOwner"],
+            capture_output=True,
+            text=True,
+        )
+        if view.returncode != 0:
+            print(f"Repo {repo} not found, nothing to delete.")
+            return
+
+        name_with_owner = view.stdout.strip()
+        head = subprocess.run(
+            ["gh", "api", f"repos/{name_with_owner}/commits?per_page=1", "--jq", ".[0].commit.message"],
+            capture_output=True,
+            text=True,
+        )
+        if head.returncode != 0 or DUMMY_COMMIT_MESSAGE not in head.stdout:
+            raise RuntimeError(
+                f"Refusing to delete {name_with_owner}: its latest commit was not made by github-paint. "
+                "Choose a dedicated `repo` name, or delete it yourself if it really is a canvas."
+            )
+
+        subprocess.run(["gh", "repo", "delete", name_with_owner, "--yes"], check=True)
+
     def make_necessary_commits(
         self,
         repo: str,
@@ -237,19 +266,15 @@ class GitHub:
         email: str,
         visibility: Visibility,
     ):
-        # remove existing repo (if it exists)
-        subprocess.run(["gh", "repo", "delete", repo, "--yes"])
+        # remove existing repo (if it exists), but only if it is a github-paint canvas
+        self.delete_dummy_repo(repo)
 
-        # create a new repo as a subdirectory
-        path = os.path.join("../", repo)
-
-        if os.path.exists(path):
-            shutil.rmtree(path)
-        os.makedirs(path)
+        # build the new repo in a fresh temp dir (never next to the caller's checkout)
+        path = tempfile.mkdtemp(prefix="github-paint-")
         os.chdir(path)
-        subprocess.run(["git", "config", "--global", "user.name", name])
-        subprocess.run(["git", "config", "--global", "user.email", email])
         subprocess.run(["git", "init", "-b", "main"], check=True)
+        subprocess.run(["git", "config", "user.name", name], check=True)
+        subprocess.run(["git", "config", "user.email", email], check=True)
 
         # Log what we're about to do
         total_commits = sum(max(0, d.count) for d in deltas)
