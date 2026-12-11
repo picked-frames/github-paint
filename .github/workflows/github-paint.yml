@@ -9,9 +9,9 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v4
-    - uses: ./ # replace this with a specific version of the action
+    - uses: picked-frames/github-paint@09aa9947cc6d6dbb05d762d27acbc9727668ad82
       with:
-        text: theo.lol
+        text: 'Picked Frames'
         token: ${{ secrets.GH_PAINT_PAT }}
         repo: 'github-paint-canvas'
-        git_email: 'iam@theo.lol'
+        git_email: 'bryce@pickedframes.ca'
