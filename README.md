@@ -39,7 +39,7 @@ a GitHub action to draw text in your GitHub contributions graph.
             # force_date: false # skip date any rounding, force use of specified dates
             # repeat: false # repeat text as much as possible over the window
             # separator: "|" # what to use as a separator when repeat=true
-            # padding: (0,0,0,0) # (top,right,bottom,left) padding to add to the window (will clip content if necessary)
+            # padding: '0 0 0 0' # 'top right bottom left' (space-separated) padding to add to the window (will clip content if necessary)
             # valign: center # text vertical alignment (top, center, bottom)
             # halign: center # text horizontal alignment (left, center, right)
             # dry_run: false # whether to actually perform write actions (manage commits or repos)

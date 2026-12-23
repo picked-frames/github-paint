@@ -10,6 +10,7 @@ jobs:
     - uses: picked-frames/github-paint@09aa9947cc6d6dbb05d762d27acbc9727668ad82
       with:
         text: 'FRAMES'
+        padding: '0 1 0 0'
         token: ${{ secrets.GH_PAINT_PAT }}
         repo: 'github-paint-canvas'
         git_email: 'bryce@pickedframes.ca'
